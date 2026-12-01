@@ -67,11 +67,4 @@ Open the production build via HTTPS or localhost while connected. The first visi
 
 `pnpm build` writes the static site and a versioned offline asset list to `dist/`. Serve the whole directory at the root of an HTTPS origin. The bundled [Caddyfile](Caddyfile) serves `index.html` for `/app` and its subpaths, allows the browser to check for service worker updates, and caches content-hashed assets. On an update, the browser saves the new build before switching offline versions.
 
-`VITE_PLAY_URL` sets where "Get it on Google Play" goes.
-
-## Before this goes public
-
-The landing page follows the design's wording, and some of it is not true yet:
-
-- **"$9.99 one-time"** is the design's placeholder price.
-- **"Get it on Google Play"** links to the Play Store front page until the app is listed.
+Both editions are free. The Android download link defaults to `#`. When the F-Droid listing is published, set `VITE_FDROID_URL` for a local build or `FDROID_URL` for production Compose, then rebuild the website.

@@ -79,7 +79,7 @@ services:
     build:
       context: ./www
       args:
-        VITE_PLAY_URL: ${PLAY_URL:-https://play.google.com/store}
+        VITE_FDROID_URL: "${FDROID_URL:-}"
     image: hirusha-labellens-web
     container_name: hirusha-labellens-web
     restart: unless-stopped

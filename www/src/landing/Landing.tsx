@@ -78,9 +78,9 @@ export const Landing = () => {
             </p>
             <div className="hero-actions">
               <Link to="/app" className="btn btn-primary btn-hero">Try it out<Icon name="arrow_forward" /></Link>
-              <a href="#get" className="btn btn-outline btn-hero"><Icon name="android" size={22} />Get the Android app</a>
+              <a href={LINKS.android} className="btn btn-outline btn-hero"><Icon name="android" size={22} />Get the Android app</a>
             </div>
-            <div className="hero-note"><Icon name="check_circle" size={18} fill className="text-safe" />Free on the web · no account, no limits</div>
+            <div className="hero-note"><Icon name="check_circle" size={18} fill className="text-safe" />Free on the web and Android · no account, no limits</div>
           </div>
           <div className="hero-mock">
             <div className="browser">
@@ -135,9 +135,9 @@ export const Landing = () => {
             <div className="plan plan-android">
               <Icon name="android" size={36} />
               <h3>Android</h3>
-              <div className="plan-price">$9.99<small>one-time</small></div>
-              <p>Scan with your camera in the shop. Works offline. Pay once on Google Play.</p>
-              <a href={LINKS.play} target="_blank" rel="noopener" className="btn btn-primary">Get it on Google Play<Icon name="open_in_new" size={20} /></a>
+              <div className="plan-price">Free</div>
+              <p>Scan with your camera in the shop. Works offline.</p>
+              <a href={LINKS.android} className="btn btn-primary">Get the Android app<Icon name="arrow_forward" size={20} /></a>
             </div>
           </div>
         </section>
@@ -180,7 +180,7 @@ export const Landing = () => {
           <div className="cta reveal">
             <div>
               <h2>Check your next label.</h2>
-              <p>Free on the web. No account, no limits.</p>
+              <p>Free on the web and Android. No account, no limits.</p>
             </div>
             <Link to="/app" className="btn btn-hero">Try it out<Icon name="arrow_forward" /></Link>
           </div>

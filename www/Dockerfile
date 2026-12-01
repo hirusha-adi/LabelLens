@@ -6,8 +6,8 @@ RUN npm install --global pnpm@11
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
-# The optional destination for the Google Play link.
-ARG VITE_PLAY_URL
+# Set when the Android app has a published F-Droid listing.
+ARG VITE_FDROID_URL
 RUN pnpm exec vite build
 
 FROM caddy:2-alpine

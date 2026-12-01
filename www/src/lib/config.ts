@@ -1,4 +1,4 @@
-/** Destinations for links that leave the site. */
+/** Shared link destinations. */
 const REPOSITORY = "https://github.com/hirusha-adi/LabelLens";
 export const LINKS = {
   repository: REPOSITORY,
@@ -6,7 +6,7 @@ export const LINKS = {
   licence: `${REPOSITORY}/blob/main/LICENSE`,
   legal: `${REPOSITORY}#licence`,
   contributing: `${REPOSITORY}/issues`,
-  play: import.meta.env.VITE_PLAY_URL ?? "https://play.google.com/store",
+  android: import.meta.env.VITE_FDROID_URL?.trim() || "#",
 };
 
 /** The label the "Use a sample label" option reads. The same text as the design's example. */
