@@ -1,6 +1,7 @@
 Categories:
   - Diet
 License: GPL-3.0-or-later
+AuthorName: Hirusha Adikari
 SourceCode: https://github.com/hirusha-adi/LabelLens
 IssueTracker: https://github.com/hirusha-adi/LabelLens/issues
 
@@ -12,7 +13,7 @@ Repo: https://github.com/hirusha-adi/LabelLens.git
 Builds:
   - versionName: 2.2.0
     versionCode: 414
-    commit: v2.2.0
+    commit: 1526de2f062523b3f20a882d3c388a3ead98ce48
     subdir: android/app
     gradle:
       - yes

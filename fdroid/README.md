@@ -5,7 +5,7 @@ The build recipe is [metadata/com.hirusha.labellens.yml](metadata/com.hirusha.la
 ## First submission
 
 1. Commit the app, shared catalogue, model, licence notices and listing together. Publish the commit and tag that same commit `v2.2.0` in the public LabelLens repository. The recipe expects version name `2.2.0` and version code `414`.
-2. Copy the recipe into `metadata/com.hirusha.labellens.yml` in a fork of [fdroiddata](https://gitlab.com/fdroid/fdroiddata). From that checkout, run the commands below in an F-Droid build environment.
+2. In the build recipe, set `commit` to the full commit hash returned by `git rev-parse 'v2.2.0^{commit}'`. Copy the recipe into `metadata/com.hirusha.labellens.yml` in a fork of [fdroiddata](https://gitlab.com/fdroid/fdroiddata). From that checkout, run the commands below in an F-Droid build environment.
 3. Push the recipe branch to your fork. Once its pipeline passes, open a new-app merge request for F-Droid maintainers to review. See the [submission guide](https://f-droid.org/en/docs/Submitting_to_F-Droid_Quick_Start_Guide/).
 
 ```sh
