@@ -4,19 +4,9 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.hirusha.labellens.BuildConfig
-import java.io.File
-import java.io.IOException
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
@@ -36,9 +26,7 @@ data class SnackbarMessage(
 /**
  * App state and the actions that change it. One instance lives for the whole process.
  *
- * The additive catalogue comes from the Label Lens server and is kept on the phone
- * once fetched. A copy also ships inside the app (assets/catalogue.json and
- * details.json), so a first launch with no connection still works.
+ * The complete additive catalogue and detail pages ship inside the app.
  *
  * Everything the person sets up or collects is one [UserData] document in the app's
  * private storage. It is never sent anywhere.
@@ -49,18 +37,9 @@ data class SnackbarMessage(
  * for the device. For anyone who has it off, Settings can write the document to a
  * file and read it back.
  */
-class Store(
-    private val context: Context,
-    /** Null keeps the app on the catalogue it already has. Tests use that. */
-    private val api: Api? = Api(BuildConfig.API_BASE_URL),
-) {
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+class Store(private val context: Context) {
     val nav = Navigator()
     private val storage = context.getSharedPreferences(USER_FILE, Context.MODE_PRIVATE)
-    private val catalogueFile = File(context.filesDir, "catalogue.json")
-
-    /** Bookkeeping for what has been downloaded. Not part of the backup: a restored phone just fetches again. */
-    private val cache = context.getSharedPreferences("labellens_cache", Context.MODE_PRIVATE)
 
     var catalogue by mutableStateOf(emptyList<Additive>())
         private set
@@ -70,10 +49,11 @@ class Store(
     var options by mutableStateOf(PreferenceOptions())
         private set
 
-    /** Pages fetched from the server this session. */
-    private val fetchedDetails = mutableMapOf<String, AdditiveDetail>()
-    private var bundledDetails: Map<String, AdditiveDetail>? = null
-    private val detailsLock = Mutex()
+    private val details by lazy {
+        context.assets.open(DETAILS_ASSET).bufferedReader().use {
+            AppJson.decodeFromString<Map<String, AdditiveDetail>>(it.readText())
+        }
+    }
 
     var preferences by mutableStateOf(Preferences())
         private set
@@ -103,71 +83,18 @@ class Store(
     // ---------- Start-up ----------
 
     fun start() {
-        // The newest list the phone has: the one last fetched, or failing that the one in the app.
-        val fetched = runCatching { AppJson.decodeFromString<Catalogue>(catalogueFile.readText()) }.getOrNull()
-        show(fetched?.takeIf { it.additives.isNotEmpty() } ?: context.assets.open(CATALOGUE_ASSET).bufferedReader().use { AppJson.decodeFromString<Catalogue>(it.readText()) })
-
-        apply(read())
-        nav.reset(if (onboarded) Screen.Main else Screen.Onboarding())
-        refresh()
-    }
-
-    private fun show(value: Catalogue) {
+        val value = context.assets.open(CATALOGUE_ASSET).bufferedReader().use {
+            AppJson.decodeFromString<Catalogue>(it.readText())
+        }
         catalogue = value.additives
         index = value.additives.associateBy { it.code }
         meta = value.meta
-        if (value.options.allergens.isNotEmpty()) options = value.options
+        options = value.options
+        apply(read())
+        nav.reset(if (onboarded) Screen.Main else Screen.Onboarding())
     }
 
-    /** Asks the server for a newer list. Quietly keeps the current one if there is none or no connection. */
-    fun refresh() {
-        val server = api ?: return
-        scope.launch {
-            try {
-                // The ETag only counts while the file it describes is still there.
-                val held = cache.getString(KEY_CATALOGUE_ETAG, null).takeIf { catalogueFile.exists() }
-                val (fresh, etag) = server.catalogue(held) ?: return@launch
-                if (fresh.additives.isEmpty()) return@launch
-                show(fresh)
-                fetchedDetails.clear()
-                apply(current())
-                withContext(Dispatchers.IO) { catalogueFile.writeText(AppJson.encodeToString(fresh)) }
-                cache.edit().putString(KEY_CATALOGUE_ETAG, etag).apply()
-            } catch (e: IOException) {
-                // Offline, or the server is having a bad moment. The list on the phone stays.
-            } catch (e: SerializationException) {
-                // Not the shape this version understands. Same answer.
-            }
-        }
-    }
-
-    /**
-     * The long-form page for one additive: from the server when it can be reached,
-     * otherwise the copy that shipped with the app.
-     */
-    suspend fun detail(code: String): AdditiveDetail? {
-        fetchedDetails[code]?.let { return it }
-        if (api != null) {
-            try {
-                api.detail(code)?.let {
-                    fetchedDetails[code] = it
-                    return it
-                }
-            } catch (e: IOException) {
-                // Fall through to the bundled copy.
-            } catch (e: SerializationException) {
-                // Fall through to the bundled copy.
-            }
-        }
-        val bundled = bundledDetails ?: detailsLock.withLock {
-            bundledDetails ?: withContext(Dispatchers.IO) {
-                context.assets.open(DETAILS_ASSET).bufferedReader().use {
-                    AppJson.decodeFromString(MapSerializer(String.serializer(), AdditiveDetail.serializer()), it.readText())
-                }
-            }.also { bundledDetails = it }
-        }
-        return bundled[code]
-    }
+    suspend fun detail(code: String): AdditiveDetail? = withContext(Dispatchers.IO) { details[code] }
 
     // ---------- The saved document ----------
 
@@ -334,7 +261,6 @@ class Store(
         /** Named in res/xml/backup_rules.xml and data_extraction_rules.xml. Rename all three together. */
         const val USER_FILE = "labellens_user"
         private const val KEY_DATA = "data"
-        private const val KEY_CATALOGUE_ETAG = "catalogueEtag"
         private const val CATALOGUE_ASSET = "catalogue.json"
         private const val DETAILS_ASSET = "details.json"
         private const val HISTORY_LIMIT = 500

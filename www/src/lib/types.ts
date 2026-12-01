@@ -1,4 +1,4 @@
-// The shapes of what the API returns and of what is kept in the browser.
+// The bundled catalogue and the user data kept in the browser.
 // UserData matches the Android app's saved document, so a backup made on a phone
 // restores here and the other way round.
 
@@ -29,7 +29,8 @@ export interface Additive {
   hasDetail: boolean;
 }
 
-export interface AdditiveDetail extends Additive {
+export interface AdditiveDetail {
+  code: string;
   regulatory: Array<{ kind: "banned" | "approved" | "note"; text: string }>;
   sections: Array<{ title: string; summary: string | null; paragraphs: string[] }>;
   sources: Array<{ label: string; url: string }>;

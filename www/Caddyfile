@@ -9,14 +9,12 @@
 	root * /srv
 	encode zstd gzip
 
-	# Fingerprinted build output, fonts and the text-recognition engine never
-	# change under the same name.
-	@forever path /assets/* /fonts/* /ocr/*
+	# Only the fingerprinted build output changes name with its contents.
+	@forever path /assets/*
 	header @forever Cache-Control "public, max-age=31536000, immutable"
 
-	# The page itself must be rechecked, so a new release is picked up.
-	@page path / /index.html /app /app/*
-	header @page Cache-Control "no-cache"
+	@revalidate path / /index.html /sw.js /app /app/* /fonts/* /ocr/*
+	header @revalidate Cache-Control "no-cache"
 
 	header {
 		X-Content-Type-Options nosniff
@@ -25,7 +23,7 @@
 		-Server
 	}
 
-	# Every path under /app is the same single page.
-	try_files {path} /index.html
+	@app path /app /app/*
+	rewrite @app /index.html
 	file_server
 }

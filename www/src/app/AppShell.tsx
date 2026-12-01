@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { LINKS } from "../lib/config";
 import { navigate, useLocation } from "../lib/router";
-import { dismissSnack, loadCatalogue, useApp } from "../lib/store";
+import { dismissSnack, useApp } from "../lib/store";
 import { SHAPE_COOKIE } from "../lib/shapes";
-import { EmptyState, Icon, LensMark, Link, Loader } from "../ui";
+import { EmptyState, Icon, LensMark, Link } from "../ui";
 import { DetailPage } from "./DetailPage";
 import { HistoryPage, SavedPage } from "./LibraryPages";
 import { HomePage } from "./HomePage";
@@ -72,7 +72,7 @@ const SearchBox = () => {
         value={value}
         onChange={(event) => update(event.target.value)}
         onFocus={() => !onSearch && navigate("/app/search")}
-        placeholder={meta ? `Search ${meta.totalCount} additives` : "Search additives"}
+        placeholder={`Search ${meta.totalCount} additives`}
         aria-label="Search additives"
         type="search"
         enterKeyHint="search"
@@ -108,12 +108,9 @@ const Page = ({ pathname }: { pathname: string }) => {
 
 export const AppShell = () => {
   const { pathname } = useLocation();
-  const { catalogueStatus, snack } = useApp();
+  const { snack } = useApp();
   const isTab = TABS.some((tab) => tab.path === pathname);
 
-  useEffect(() => {
-    void loadCatalogue();
-  }, []);
   useEffect(() => {
     const title = TITLES[pathname];
     if (title) document.title = title === "Label Lens" ? title : `${title} · Label Lens`;
@@ -143,16 +140,7 @@ export const AppShell = () => {
         </header>
         {/* Keyed by path so each page plays its entrance, and page state does not leak between pages. */}
         <div className="page" key={pathname}>
-          {catalogueStatus === "ready" ? (
-            <Page pathname={pathname} />
-          ) : catalogueStatus === "loading" ? (
-            <div className="empty"><Loader /><p>Loading additives…</p></div>
-          ) : (
-            <EmptyState icon="sync_problem" shape={SHAPE_COOKIE} tone="error" title="Couldn't load the additive list"
-              actions={<button className="btn btn-primary btn-small" onClick={() => void loadCatalogue()}>Try again</button>}>
-              Check your connection. Your list, history and preferences are safe in this browser.
-            </EmptyState>
-          )}
+          <Page pathname={pathname} />
         </div>
       </main>
 

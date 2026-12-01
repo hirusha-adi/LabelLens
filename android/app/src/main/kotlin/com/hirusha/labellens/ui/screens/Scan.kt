@@ -67,6 +67,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.hirusha.labellens.data.LabelRecognizer
 import com.hirusha.labellens.data.Matcher
 import com.hirusha.labellens.data.Screen
 import com.hirusha.labellens.ui.FilledButton
@@ -82,18 +83,12 @@ import com.hirusha.labellens.ui.cs
 import com.hirusha.labellens.ui.statusColors
 import com.hirusha.labellens.ui.theme.gab
 import com.hirusha.labellens.ui.theme.hg
-import com.google.mlkit.vision.common.InputImage
-import com.google.mlkit.vision.text.TextRecognition
-import com.google.mlkit.vision.text.latin.TextRecognizerOptions
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -172,19 +167,6 @@ private suspend fun loadBitmap(context: Context, uri: Uri): Bitmap = withContext
     }
 }
 
-private suspend fun readText(bitmap: Bitmap): String = suspendCancellableCoroutine { continuation ->
-    val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
-    recognizer.process(InputImage.fromBitmap(bitmap, 0))
-        .addOnSuccessListener { result ->
-            recognizer.close()
-            continuation.resume(result.textBlocks.joinToString(" ") { block -> block.lines.joinToString(" ") { it.text } })
-        }
-        .addOnFailureListener { error ->
-            recognizer.close()
-            continuation.resumeWithException(error)
-        }
-}
-
 /** C07 and C08: crop the photo to the ingredients list, then read it on the phone. */
 @Composable
 fun CropScreen(uri: String) {
@@ -221,10 +203,10 @@ fun CropScreen(uri: String) {
                     Bitmap.createBitmap(source, left, top, width, height)
                 }.let { cropped ->
                     val started = System.currentTimeMillis()
-                    val raw = readText(cropped)
+                    val raw = LabelRecognizer.read(context, cropped)
                     // Keep the reading state on screen long enough to register.
                     delay((700 - (System.currentTimeMillis() - started)).coerceAtLeast(0))
-                    raw.replace(Regex("\\s+"), " ").trim()
+                    raw
                 }
                 val result = withContext(Dispatchers.Default) { Matcher.scan(text, store.catalogue) }
                 store.recordScan(result)
@@ -290,7 +272,7 @@ fun CropScreen(uri: String) {
                     LoadingShape(40.dp, Lime)
                 }
                 T("Reading label…", gab(800, 22, 28), color = CameraText)
-                T("On this phone. Usually under 2 seconds.", hg(500, 14, 20), color = CameraMuted)
+                T("Reading on this phone.", hg(500, 14, 20), color = CameraMuted)
                 Box(
                     Modifier.padding(top = 18.dp).fillMaxWidth().height(56.dp).clip(CircleShape).background(Color(0x1FE2E4D6))
                         .clickable(role = Role.Button) {

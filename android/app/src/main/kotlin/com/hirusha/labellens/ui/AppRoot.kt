@@ -48,6 +48,7 @@ import com.hirusha.labellens.data.Screen
 import com.hirusha.labellens.data.Store
 import com.hirusha.labellens.ui.screens.CropScreen
 import com.hirusha.labellens.ui.screens.DetailScreen
+import com.hirusha.labellens.ui.screens.LicencesScreen
 import com.hirusha.labellens.ui.screens.MainScreen
 import com.hirusha.labellens.ui.screens.OnboardingScreen
 import com.hirusha.labellens.ui.screens.PrefsReviewScreen
@@ -61,15 +62,13 @@ import com.hirusha.labellens.ui.theme.hg
 import java.io.File
 import kotlinx.coroutines.delay
 
-/** Placeholder destinations for links that leave the app. */
+/** Destinations for links that leave the app. */
 object Links {
     const val REPOSITORY = "https://github.com/hirusha-adi/LabelLens"
     const val HELP = "$REPOSITORY#readme"
-    const val LICENCE = "$REPOSITORY/blob/main/LICENSE"
-    const val LEGAL = "$REPOSITORY/blob/main/LEGAL.md"
-    const val CONTRIBUTING = "$REPOSITORY/blob/main/CONTRIBUTING.md"
-    const val TERMS = "$REPOSITORY/blob/main/TERMS.md"
-    const val PRIVACY = "$REPOSITORY/blob/main/PRIVACY.md"
+    const val LEGAL = "$REPOSITORY#licence"
+    const val CONTRIBUTING = "$REPOSITORY/issues"
+    const val PRIVACY = "$REPOSITORY/blob/main/android/README.md#privacy"
     const val SUPPORT_EMAIL = "support@labellens.app"
 }
 
@@ -123,6 +122,7 @@ private fun ScreenContent(screen: Screen) {
         Screen.Results -> ResultsScreen()
         is Screen.Detail -> DetailScreen(screen.code)
         Screen.Settings -> SettingsScreen()
+        is Screen.Licences -> LicencesScreen(screen.document)
     }
 }
 

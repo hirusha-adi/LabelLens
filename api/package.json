@@ -2,8 +2,8 @@
   "name": "labellens-api",
   "version": "0.1.0",
   "private": true,
-  "description": "API for the Label Lens Android app. Serves the additive catalogue from PostgreSQL.",
-  "license": "SEE LICENSE IN ../LICENSE",
+  "description": "Label Lens catalogue exporter and optional PostgreSQL-backed API.",
+  "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env src/server.js",

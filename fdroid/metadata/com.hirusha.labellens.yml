@@ -1,0 +1,25 @@
+Categories:
+  - Diet
+License: GPL-3.0-or-later
+SourceCode: https://github.com/hirusha-adi/LabelLens
+IssueTracker: https://github.com/hirusha-adi/LabelLens/issues
+
+AutoName: Label Lens
+
+RepoType: git
+Repo: https://github.com/hirusha-adi/LabelLens.git
+
+Builds:
+  - versionName: 2.2.0
+    versionCode: 414
+    commit: v2.2.0
+    subdir: android/app
+    gradle:
+      - yes
+    rm:
+      - documents/*.zip
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 2.2.0
+CurrentVersionCode: 414

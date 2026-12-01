@@ -2,10 +2,10 @@
 //
 // What the person sets up or collects (list, saved additives, scan history,
 // preferences, theme) is one UserData document in this browser's localStorage. It is
-// never sent anywhere. The catalogue comes from the API.
+// never sent anywhere. The catalogue ships with the app.
 
 import { useSyncExternalStore } from "react";
-import { fetchCatalogue } from "./api";
+import { catalogue } from "./catalogue";
 import { allMatches, type ScanResult } from "./matcher";
 import { emptyUserData, type Additive, type CatalogueMeta, type PreferenceOptions, type Preferences, type Scan, type UserData } from "./types";
 import { allergensIn, personalCheck, worstOf, type Check } from "./verdicts";
@@ -21,10 +21,9 @@ interface State {
   user: UserData;
   /** True inside the landing page's preview frame: demo content, nothing saved. */
   preview: boolean;
-  catalogueStatus: "loading" | "ready" | "error";
   additives: Additive[];
   byCode: Map<string, Additive>;
-  meta: CatalogueMeta | null;
+  meta: CatalogueMeta;
   options: PreferenceOptions;
   scan: ScanResult | null;
   scanSource: ScanSource | null;
@@ -73,11 +72,10 @@ const preview = typeof window !== "undefined" && new URLSearchParams(window.loca
 let state: State = {
   user: preview ? { ...emptyUserData(), theme: "light", list: ["E102", "E211", "E621", "E330"] } : readUser(),
   preview,
-  catalogueStatus: "loading",
-  additives: [],
-  byCode: new Map(),
-  meta: null,
-  options: { allergens: [], diets: [], groups: [], sensitivities: [] },
+  additives: catalogue.additives,
+  byCode: new Map(catalogue.additives.map((a) => [a.code, a])),
+  meta: catalogue.meta,
+  options: catalogue.options,
   scan: null,
   scanSource: null,
   snack: null,
@@ -115,26 +113,6 @@ systemDark?.addEventListener("change", applyTheme);
 export const setTheme = (theme: "light" | "dark") => {
   setUser({ theme });
   applyTheme();
-};
-
-// ---------- Catalogue ----------
-
-let loading: Promise<void> | null = null;
-
-export const loadCatalogue = (): Promise<void> => {
-  if (loading) return loading;
-  set({ catalogueStatus: state.additives.length ? "ready" : "loading" });
-  loading = fetchCatalogue()
-    .then((catalogue) => {
-      set({ catalogueStatus: "ready", additives: catalogue.additives, byCode: new Map(catalogue.additives.map((a) => [a.code, a])), meta: catalogue.meta, options: catalogue.options });
-    })
-    .catch(() => {
-      if (!state.additives.length) set({ catalogueStatus: "error" });
-    })
-    .finally(() => {
-      loading = null;
-    });
-  return loading;
 };
 
 /** How this additive sits against the person's allergies, diet and things to avoid. */

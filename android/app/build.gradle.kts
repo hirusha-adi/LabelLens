@@ -6,18 +6,6 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-// Where the app fetches additive information. The default reaches the API in ../api
-// on this computer after `adb reverse tcp:8787 tcp:8787`. Release builds must pass a
-// real HTTPS address: -PapiBaseUrl=https://api.example.com
-val apiBaseUrl = providers.gradleProperty("apiBaseUrl").getOrElse("http://127.0.0.1:8787")
-
-// The upload key for Google Play, kept out of the repository in ../secrets.
-// Without it, release builds are signed with the debug key and Play will not take them.
-val keystoreFile = rootProject.file("../secrets/keystore.properties")
-val keystore = Properties().apply {
-    if (keystoreFile.exists()) keystoreFile.inputStream().use { load(it) }
-}
-
 android {
     namespace = "com.hirusha.labellens"
     compileSdk = 37
@@ -29,14 +17,17 @@ android {
         versionCode = 414
         versionName = "2.2.0"
 
-        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
-
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-
     }
 
+    // Both clients ship the same generated catalogue and detail pages.
+    sourceSets.getByName("main").assets.srcDir("../../www/src/data")
+    sourceSets.getByName("main").assets.srcDir("../../www/public/attribution")
+
     signingConfigs {
-        if (keystoreFile.exists()) {
+        if (providers.gradleProperty("signWithUploadKey").orNull == "true") {
+            val keystoreFile = rootProject.file("../secrets/keystore.properties")
+            val keystore = Properties().apply { keystoreFile.inputStream().use { load(it) } }
             create("upload") {
                 storeFile = keystoreFile.resolveSibling(keystore.getProperty("storeFile"))
                 storePassword = keystore.getProperty("storePassword")
@@ -49,8 +40,13 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName(if (keystoreFile.exists()) "upload" else "debug")
+            signingConfig = signingConfigs.findByName("upload")
         }
+    }
+
+    // F-Droid's APK scanner rejects the encrypted dependency metadata signing block.
+    dependenciesInfo {
+        includeInApk = false
     }
 
     compileOptions {
@@ -76,7 +72,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
 
-    implementation(libs.mlkit.text.recognition)
+    implementation(libs.tesseract4android)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.test.runner)

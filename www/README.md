@@ -2,11 +2,11 @@
 
 The landing page and the web app, built from the design in [../documents/claude-design-website.zip](../documents/claude-design-website.zip). Vite, React and TypeScript.
 
-The web app does what the Android app does, in a browser: upload a photo of a label, crop it, have it read **on the device**, confirm the additives found, and read about each one. It gets additive information from the API in [../api/](../api/).
+The web app reads label photos on the device and matches the text against the same bundled catalogue as the Android app. Once the browser has saved the site, you can reopen it offline, scan a new photo, search every additive and read the full details.
 
 ## Run
 
-From the repository root, `scripts/dev.sh --web` starts the database, the API and the site. By hand, with the API already running on port 8787:
+From the repository root, `scripts/dev.sh --web` starts the development site. To run it by hand, work in `www/`.
 
 ```sh
 pnpm install
@@ -17,9 +17,12 @@ pnpm dev          # http://localhost:5173
 pnpm test         # matcher and verdict logic
 pnpm typecheck
 pnpm build        # static site in dist/
+pnpm preview      # serve the production build locally
 ```
 
-In development the dev server forwards `/api` to the API, so no cross-origin setup is needed.
+### Try it offline
+
+Open the production build via HTTPS or localhost while connected. The first visit saves the app, catalogue, fonts and English text-recognition files in the background. When Profile says **Ready for offline use**, disconnect and reopen the site. You can open an additive or scan a photo for the first time while offline. Clearing site data removes the saved app and its user data.
 
 ## Pages
 
@@ -43,20 +46,18 @@ In development the dev server forwards `/api` to the API, so no cross-origin set
 | `ui.tsx` | Shared pieces: icons, the logo, status pills, verdict marks |
 | `styles.css` | All styling. Colour, type and shape tokens are the same as the Android app's |
 | `lib/store.ts` | App state and every action that changes it |
-| `lib/api.ts` | The two requests the site makes: the list, and one additive's page |
+| `lib/catalogue.ts`, `data/` | The shared summaries, additive details and preference options. Run `pnpm export:app` in [../api/](../api/) to refresh them from the repository dataset before rebuilding. |
 | `lib/matcher.ts`, `lib/verdicts.ts` | Finding additives in label text, and checking them against the person's profile. Ports of the Android app's code, held in step by the same test cases |
 | `lib/ocr.ts` | Reads the text in a photo with tesseract.js, in a worker in the browser |
+| `lib/offline.ts` | Registers the service worker and tracks when the offline files are ready |
 | `lib/router.ts` | A small router on the History API |
 | `lib/icons.ts`, `lib/shapes.ts` | Generated: the icon map, and the Expressive shape outlines |
 
-## What stays in the browser, and what does not
+## On-device data
 
-- **Photos and label text never leave the browser.** The text-recognition engine and its English language data are served by this site itself (copied into `public/ocr/` at build time by `vite.config.ts`), not downloaded from a CDN.
-- **Fonts are served by this site too**, so opening it contacts no font service. The site makes no request to any third party.
-- **The list, saved additives, scan history and preferences** are one document in the browser's `localStorage`. It has the same format as the Android app's backup, so "Back up to a file" on either restores on the other.
-- **Looking up additives contacts the API**, which records the IP address, the kind of device and which additive was asked for. The Profile page and the landing page say so.
-
-Browser storage is less durable than the phone app's: clearing site data removes it. The Profile page's backup file is the way to keep a copy.
+- **The browser reads photos and label text locally.** The site supplies the recognition engine, worker and English language data. The build copies them into `public/ocr/`.
+- **Additive lookups use the bundled catalogue.** Every entry includes its regulatory information, explanations and source references. Following a link to a publisher's website requires a connection.
+- **The list, saved additives, scan history and preferences** are one document in the browser's `localStorage`. Use “Back up to a file” in Profile to save a copy. Android and web can restore each other's backups.
 
 ## Fonts and icons
 
@@ -64,11 +65,7 @@ Browser storage is less durable than the phone app's: clearing site data removes
 
 ## Deploying
 
-`pnpm build` writes a static site to `dist/`. Three things the host must do:
-
-1. **Serve `index.html` for any path under `/app`** (single-page app fallback). With Caddy: `try_files {path} /index.html`.
-2. **Point the site at the API.** Build with `VITE_API_URL=https://api.example.com`, and start the API with `ALLOWED_ORIGINS=https://www.example.com` so browsers may read it. Or serve the API under `/api` on the same address and skip both.
-3. **Serve `/ocr/*.wasm.js` and the fonts with long cache lifetimes.** The engine is about 4 MB and the language data 3 MB, downloaded once on a visitor's first scan.
+`pnpm build` writes the static site and a versioned offline asset list to `dist/`. Serve the whole directory at the root of an HTTPS origin. The bundled [Caddyfile](Caddyfile) serves `index.html` for `/app` and its subpaths, allows the browser to check for service worker updates, and caches content-hashed assets. On an update, the browser saves the new build before switching offline versions.
 
 `VITE_PLAY_URL` sets where "Get it on Google Play" goes.
 
@@ -78,7 +75,3 @@ The landing page follows the design's wording, and some of it is not true yet:
 
 - **"$9.99 one-time"** is the design's placeholder price.
 - **"Get it on Google Play"** links to the Play Store front page until the app is listed.
-- **Help, Licence, Legal and Contributing** point at files in the repository that do not exist yet.
-- **No privacy policy or terms.**
-
-Where the design said "no tracking, nothing uploaded", the page now says what is actually recorded.

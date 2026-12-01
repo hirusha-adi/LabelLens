@@ -1,7 +1,8 @@
 import react from "@vitejs/plugin-react";
-import { copyFileSync, existsSync, mkdirSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
@@ -36,13 +37,32 @@ const ocrAssets = (): Plugin => ({
   },
 });
 
-export default defineConfig({
-  plugins: [react(), ocrAssets()],
-  server: {
-    port: 5173,
-    // In development the API runs beside the site; /api reaches it without CORS.
-    proxy: { "/api": { target: process.env.API_PROXY ?? "http://127.0.0.1:8787", changeOrigin: true, rewrite: (path) => path.replace(/^\/api/, "") } },
+/** Snapshot the finished site, including lazy chunks, public fonts and every OCR engine. */
+const offlineSite = (): Plugin => ({
+  name: "labellens-offline-site",
+  apply: "build",
+  writeBundle({ dir }) {
+    if (!dir) this.error("An output directory is required for the offline site.");
+    const template = readFileSync(join(import.meta.dirname, "scripts/offline-worker.js"), "utf8");
+    const files = readdirSync(dir, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => "/" + relative(dir, join(entry.parentPath, entry.name)).split(sep).join("/"))
+      .filter((url) => url !== "/sw.js")
+      .sort();
+    const manifest = files.map((url) => {
+      const digest = createHash("sha256").update(readFileSync(join(dir, url))).digest("base64");
+      return { url, integrity: `sha256-${digest}` };
+    });
+    const assets = JSON.stringify(manifest);
+    const revision = createHash("sha256").update(assets).update(template).digest("hex");
+    const constants = `const REVISION = "${revision}";\nconst ASSETS = ${assets};\n`;
+    writeFileSync(join(dir, "sw.js"), constants + template);
   },
+});
+
+export default defineConfig({
+  plugins: [react(), ocrAssets(), offlineSite()],
+  server: { port: 5173 },
   build: { target: "es2022", sourcemap: false },
   test: { environment: "node", include: ["src/**/*.test.ts"] },
 });

@@ -239,7 +239,7 @@ private fun OverflowMenu() {
                 MenuItem("help", "Help") { open = false; context.openUrl(Links.HELP) }
                 MenuItem("lightbulb", "How it works") { open = false; store.nav.push(Screen.Onboarding(replay = true)) }
                 Box(Modifier.padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().height(1.dp).background(cs.outlineVariant))
-                MenuItem("license", "Licence", external = true) { open = false; context.openUrl(Links.LICENCE) }
+                MenuItem("license", "Licences") { open = false; store.nav.push(Screen.Licences()) }
                 MenuItem("gavel", "Legal", external = true) { open = false; context.openUrl(Links.LEGAL) }
                 MenuItem("volunteer_activism", "Contributing", external = true) { open = false; context.openUrl(Links.CONTRIBUTING) }
             }

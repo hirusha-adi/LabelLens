@@ -1,6 +1,6 @@
 # Label Lens on the server: PostgreSQL, the API and the website.
 #
-#   cp .env.prod.example .env && nano .env      # set the password and the two domains
+#   cp .env.prod.example .env && nano .env      # set the database password and website domain
 #   docker compose -f docker-compose.prod.yml up -d --build
 #
 # Follows the server's conventions (documents/server.md): every container is named
@@ -60,7 +60,7 @@ services:
       # (Caddy's own X-Forwarded-For only holds Docker's gateway address here.)
       TRUST_PROXY: "1"
       CLIENT_IP_HEADER: ${CLIENT_IP_HEADER:-CF-Connecting-IP}
-      # Lets the website, on its own domain, read the API from the browser.
+      # Allowed origin for standalone browser API clients.
       ALLOWED_ORIGINS: https://${WEB_DOMAIN:?Set WEB_DOMAIN in .env}
     networks:
       - intranet_1
@@ -79,7 +79,6 @@ services:
     build:
       context: ./www
       args:
-        VITE_API_URL: https://${API_DOMAIN:?Set API_DOMAIN in .env}
         VITE_PLAY_URL: ${PLAY_URL:-https://play.google.com/store}
     image: hirusha-labellens-web
     container_name: hirusha-labellens-web

@@ -295,7 +295,7 @@ private fun DetailBody(additive: Additive, detail: AdditiveDetail) {
     }
 
     if (detail.sources.isNotEmpty()) {
-        T("Learn more", hg(700, 14, 20), Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 10.dp), color = cs.onSurfaceVariant)
+        T("Online sources", hg(700, 14, 20), Modifier.padding(start = 20.dp, end = 20.dp, top = 24.dp, bottom = 10.dp), color = cs.onSurfaceVariant)
         FlowRow(
             Modifier.padding(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

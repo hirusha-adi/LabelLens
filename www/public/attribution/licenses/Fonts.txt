@@ -1,0 +1,16 @@
+Gabarito 1.000
+Copyright 2023 The Gabarito Project Authors.
+https://github.com/naipefoundry/gabarito
+Gabarito.txt includes its SIL Open Font License 1.1.
+
+Hanken Grotesk 3.013
+Copyright 2021 The Hanken Grotesk Project Authors.
+https://github.com/marcologous/hanken-grotesk
+Hanken-Grotesk.txt includes its SIL Open Font License 1.1.
+
+Material Symbols Rounded
+Copyright 2026 Google LLC. All Rights Reserved.
+https://github.com/google/material-design-icons
+Label Lens uses glyph subsets of Material Symbols Rounded, distributed under the licence in Apache-2.0.txt.
+
+The web edition also uses JetBrains Mono. Its SIL Open Font License and copyright notice accompany the web font.

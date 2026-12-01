@@ -1,9 +1,23 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { cleanText, deriveOrigin, deriveVerdict, loadCatalogue, parseNames, parseType } from "../src/catalogue.js";
+import { preferenceOptions } from "../src/config.js";
 
 const catalogue = loadCatalogue();
 const find = (code) => catalogue.additives.find((a) => a.code === code);
+
+test("the catalogue shipped by both apps contains every current summary, detail and preference", () => {
+  const bundled = JSON.parse(readFileSync(new URL("../../www/src/data/catalogue.json", import.meta.url), "utf8"));
+  const details = JSON.parse(readFileSync(new URL("../../www/src/data/details.json", import.meta.url), "utf8"));
+  assert.deepEqual(bundled.meta, catalogue.meta);
+  assert.deepEqual(bundled.options, preferenceOptions);
+  assert.deepEqual(bundled.additives, catalogue.additives);
+  assert.equal(Object.keys(details).length, catalogue.additives.length);
+  for (const summary of catalogue.additives) {
+    assert.deepEqual({ ...summary, ...details[summary.code] }, catalogue.detail(summary.code), summary.code);
+  }
+});
 
 test("loads every additive in the dataset once", () => {
   assert.ok(catalogue.meta.totalCount > 500);

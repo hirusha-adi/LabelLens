@@ -15,8 +15,7 @@ const BASE_HEADERS = {
   Vary: "Accept-Encoding",
 };
 
-// The app asks "has this changed?" on every launch, so always revalidate, but let
-// a CDN or proxy hold a copy and answer those checks itself.
+// Let shared caches hold the catalogue and revalidate it with the ETag.
 const CATALOGUE_CACHE = "public, max-age=0, must-revalidate";
 
 const NOT_FOUND = prepare({ error: "not_found", message: "There's nothing at this address." });
@@ -62,8 +61,7 @@ const notModified = (req, res, body, extraHeaders) => {
  * @returns {(req: import("node:http").IncomingMessage, res: import("node:http").ServerResponse) => void}
  */
 export const createHandler = ({ catalogue, record, options = {} }) => {
-  // Web pages on these origins may read the API. The Android app is not a browser
-  // and needs none of this.
+  // Web pages on these origins may read the API.
   const allowedOrigins = new Set(options.allowedOrigins ?? []);
   const cors = (req, res) => {
     const origin = req.headers.origin;

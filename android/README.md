@@ -1,25 +1,21 @@
 # Label Lens for Android
 
-Kotlin, Jetpack Compose and Material 3. Built from the design handoff in [../design/](../design/).
+Kotlin, Jetpack Compose and Material 3.
 
-There is no account and no subscription: the app is meant to be sold once on Google Play and then simply work. Everything a person sets up or collects stays on their phone. The one thing the app goes online for is additive information, which it reads from the API in [../api/](../api/).
+The app works offline from first launch. The APK includes the additive catalogue, detail pages, Tesseract OCR engine and English recognition model. Searches, photo scans and personal checks run on the phone.
 
 ## Build and run
 
 You need JDK 17 and the Android SDK (API 37).
 
-`../scripts/dev.sh` does everything: database, API, build, install, open. By hand, with the API already running:
+`../scripts/dev.sh` builds, installs and opens the app on a connected device. To build by hand, run these commands from this directory.
 
 ```sh
-adb reverse tcp:8787 tcp:8787   # lets the phone reach the API on this computer
 ./gradlew :app:installDebug
+./gradlew :app:assembleRelease
 ```
 
-A release build needs the real server's address, which must be HTTPS:
-
-```sh
-./gradlew :app:assembleRelease -PapiBaseUrl=https://api.example.com
-```
+The default release APK is unsigned. For a Google Play upload using your own configured keystore, pass `-PsignWithUploadKey=true` to the release build. F-Droid signs its own builds. [F-Droid build recipe and submission instructions](../fdroid/README.md)
 
 Tests:
 
@@ -28,14 +24,12 @@ Tests:
 ./gradlew :app:connectedDebugAndroidTest  # on a connected phone; removes the app's data on it
 ```
 
-The phone tests run with no server, so they exercise what a first launch with no connection gets: that a label can be read, that every additive page in the bundled data loads, and that a backup restores.
+The device tests exercise label recognition, every bundled additive page, and backup and restore. They also check that the installed app lacks the internet permission.
 
 ## How it fits together
 
 | Path under `app/src/main/` | Contents |
 | --- | --- |
-| `assets/catalogue.json`, `assets/details.json` | A copy of the additive data, used when the server can't be reached. Generated, see below. |
-| `kotlin/.../data/Api.kt` | Fetches the list and additive pages from the server. |
 | `kotlin/.../data/Store.kt` | App state and every action that changes it. One instance for the whole process. |
 | `kotlin/.../data/Models.kt` | The types in the bundled data and in the saved document. |
 | `kotlin/.../data/Matcher.kt` | Finds E-numbers and additive names in the text read from a label. |
@@ -47,24 +41,17 @@ The phone tests run with no server, so they exercise what a first launch with no
 
 ### The additive data
 
-The app reads additive information from the API:
+Gradle packages the same two JSON files used by the web app. `catalogue.json` holds the summaries and preference options. `details.json` holds all detail pages and is read on the first detail lookup. Both are checked in under [www/src/data](../www/src/data/).
 
-- **The list** (`GET /additives`) is fetched at launch and kept on the phone. Later launches ask only whether it has changed.
-- **An additive's page** (`GET /additives/:code`) is fetched when it is opened.
-
-With no connection, the app uses the list it last fetched and the pages that shipped with it, so scanning, search and every page still work. The shipped copy is the two files in `assets/`, generated from [../api/data/](../api/data/):
+After editing the source dataset or catalogue rules, regenerate the files and rebuild the app.
 
 ```sh
 cd ../api && pnpm export:app
 ```
 
-Run that before a release so a fresh install with no connection starts from current data.
+### Privacy
 
-Each request tells the server the phone's make and model. The server records that, the IP address and which additive was asked for; see [../api/README.md](../api/README.md). Nothing the person has set up or scanned is sent.
-
-### What the app stores, and how it survives
-
-Everything a person sets up or collects is one document: their list, preferences, saved additives, scan history and theme. It lives in the app's private storage.
+Your list, preferences, saved additives, scan history and theme live in the app's private storage. Scan history includes the date and the additive codes found. Gallery photos are read from the image you choose. Taking a photo uses a temporary file in the app's cache. The app processes photos and text locally and has no internet permission. If you choose to open a reference or support link, Android launches an external app.
 
 | Event | What happens |
 | --- | --- |
@@ -74,18 +61,6 @@ Everything a person sets up or collects is one document: their list, preferences
 
 Two limits worth knowing: Android backs up roughly once a day while the phone is idle, charging and on Wi-Fi, so the last few hours can be missing after a reinstall; and a person who has turned Android backup off gets nothing back unless they made a file.
 
-Label photos are read on the phone with ML Kit text recognition and are never stored or sent. Note for the privacy policy: now that the app has internet access, the ML Kit library can send Google its own usage statistics (not the photos or text).
-
-### Selling it
-
-The app has no in-app purchases and no licence check. Set a price for it in Play Console; Play handles the purchase before download.
-
-## Not built
-
-- **Links out of the app** (help, terms, privacy, licence) point at placeholder pages in this repository.
-- **Play licence verification.** A paid app can be copied off a phone and installed elsewhere. Play's licensing library can check for a real purchase.
-- **Privacy policy and terms.** Not written yet. The Settings screen states what is collected.
-
 ## Fonts
 
-Gabarito and Hanken Grotesk (SIL Open Font Licence) and a subset of Material Symbols Rounded (Apache 2.0) are bundled in `app/src/main/res/font/`. Icons are drawn from the Material Symbols font by name. To use an icon that isn't in the subset yet, add its name to [tools/generate_symbols.py](tools/generate_symbols.py) and run it. The script's header explains what it needs.
+Gabarito and Hanken Grotesk (SIL Open Font Licence) and a subset of Material Symbols Rounded (Apache 2.0) are bundled in `app/src/main/res/font/`. Icons are drawn from the Material Symbols font by name. To use an icon that isn't in the subset yet, add its name to [tools/symbols.txt](tools/symbols.txt) and run the [font generator](tools/generate_symbols.py). Its header lists the inputs.

@@ -1,0 +1,7 @@
+Photograph an ingredient list or choose a photo from your gallery. Crop the label and Label Lens reads it on your phone, matching E-numbers and additive names to its built-in catalogue.
+
+Search the catalogue by code or name. Each entry lists what the additive is used for, regulatory information and references. Set dietary preferences or ingredients you avoid to see matches while reading a label.
+
+Save additives, revisit scan history and back up your lists and preferences to a file. The catalogue and English text recognition model work offline from the first launch. Links to external references open in your browser.
+
+Always check the original label for allergens. Label Lens provides general information and can miss or misread ingredients.

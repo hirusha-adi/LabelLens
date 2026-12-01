@@ -1,6 +1,6 @@
 # Label Lens API
 
-Serves the additive catalogue to the Android app from PostgreSQL, and holds the dataset the catalogue is built from.
+This directory holds the additive dataset and the exporter used by the Android and web apps. An optional HTTP service serves the same catalogue from PostgreSQL.
 
 ## Run
 
@@ -23,7 +23,7 @@ It listens on port 8787.
 | `DATABASE_URL` | Where PostgreSQL is. Required. |
 | `PORT`, `HOST` | Where to listen. Default `0.0.0.0:8787`. |
 | `LOG_REQUESTS=1` | Print a line per request. For development; `scripts/dev.sh` turns it on. |
-| `ALLOWED_ORIGINS` | Websites allowed to read the API from a browser, comma-separated. Needed when the site in `../www` is served from a different address than the API. |
+| `ALLOWED_ORIGINS` | Websites allowed to read the API from a browser, comma-separated. |
 | `CLIENT_IP_HEADER` | With `TRUST_PROXY`: a header a CDN puts the visitor's address in, such as `CF-Connecting-IP`. Checked before `X-Forwarded-For`. |
 | `TRUST_PROXY=1` | Take the caller's address from `X-Forwarded-For`. Only behind your own proxy, otherwise callers can fake their address. |
 
@@ -93,7 +93,7 @@ Each request to the two `/additives` routes adds one row to `request_log`, for a
 | --- | --- |
 | `at` | When |
 | `ip` | The address the request came from |
-| `device_type` | The phone's make and model as the app sends it in `X-Device-Type` ("Google Pixel 9"). For anything else, a broad class worked out from the user-agent: `android browser`, `ios browser`, `desktop browser`, `script`, `other` or `unknown`. The user-agent string itself is not stored |
+| `device_type` | The `X-Device-Type` value when a client provides it, otherwise a broad class derived from the user-agent such as `android browser` or `desktop browser`. |
 | `resource` | `list` or `detail` |
 | `code` | Which additive, for `detail`. Null for the list, and for a code that does not exist |
 
@@ -126,13 +126,13 @@ pnpm test:db    # against PostgreSQL, in a throwaway schema that is dropped afte
 | [db/migrations/](db/migrations/) | The schema, as numbered SQL files |
 | [scripts/migrate.js](scripts/migrate.js) | Applies migrations not yet applied |
 | [scripts/seed.js](scripts/seed.js) | Loads the catalogue into PostgreSQL, in one transaction |
-| [scripts/export-app-data.js](scripts/export-app-data.js) | Writes the copy of the catalogue that ships inside the app |
+| [scripts/export-app-data.js](scripts/export-app-data.js) | Writes the catalogue that ships inside the Android and web apps |
 
 ## The data
 
 [data/](data/) holds the additive dataset: 522 additives, one researched entry each in `dist/single/<code>.json`, with the master list in `development/ins-summary-original.json`. It began as a copy of [is-it-healthy/data](https://github.com/is-it-healthy/data) (MIT) and was then completed in place; [data/development/REPORT.md](data/development/REPORT.md) describes how, and `development/sources/<code>.json` records where each fact came from. `python3 scripts/validate.py` (run inside `data/`) checks the files.
 
-`pnpm seed` builds the catalogue from those files with [src/catalogue.js](src/catalogue.js) and loads it into PostgreSQL. Run it again whenever the data changes: a running API picks up the new version at once, and apps download the list again on their next start. `pnpm export:app` writes the same catalogue into the Android app, as the copy it falls back on with no connection.
+After changing the dataset, catalogue rules or preference options, run `pnpm export:app` here and rebuild both apps. The exporter writes the summaries, details and options to [www/src/data](../www/src/data/). The Android build packages these files as assets and the web build bundles them with the app. For a running HTTP service, `pnpm seed` loads the catalogue into PostgreSQL and the API picks up the new version.
 
 ### How the verdict is decided
 

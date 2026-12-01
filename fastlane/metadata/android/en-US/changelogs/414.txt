@@ -1,0 +1,1 @@
+Includes the full additive catalogue and an on-device Tesseract text recognition model. Scan new labels or open any additive entry from first launch, including in airplane mode.

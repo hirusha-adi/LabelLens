@@ -1,0 +1,31 @@
+Label Lens
+Copyright © 2026 Hirusha Adikari.
+You may redistribute and modify Label Lens under the GNU General Public License as published by the Free Software Foundation, either version 3 or, at your option, any later version. See GPL-3.0.txt for the terms. The following components retain their own licences.
+
+Additive catalogue
+The additive data comes from the is-it-healthy/data project and the Label Lens source dataset. Its MIT licence and copyright notice are in Catalogue.txt.
+https://github.com/is-it-healthy/data/tree/8f853d7
+
+Fonts and icons
+See Fonts.txt for the copyright notices covering Gabarito, Hanken Grotesk and Material Symbols Rounded.
+
+Tesseract4Android 4.9.0
+Copyright 2019 Adaptech s.r.o., Robert Pösel. The wrappers include work by Google Inc. and Robert Theis, copyright 2011. Licensed under the Apache License 2.0.
+https://github.com/adaptech-cz/Tesseract4Android/tree/15c534717b1cb58261b58d4e4c1200c7f81f668c
+
+Tesseract OCR 5.5.1
+Developed by Hewlett-Packard, Google and the Tesseract contributors. Licensed under the Apache License 2.0.
+https://github.com/tesseract-ocr/tesseract/tree/5.5.1
+
+English OCR data
+Copyright 1988–1995 Hewlett Packard Company and 2006–2022 Google Inc. The unmodified English model from tessdata_fast is licensed under the Apache License 2.0.
+https://github.com/tesseract-ocr/tessdata_fast/tree/87416418657359cb625c412a48b6e1d6d41c29bd
+
+Image processing libraries
+Leptonica 1.85.0, libpng 1.6.48 and libjpeg v9f are included with Tesseract4Android. This software is based in part on the work of the Independent JPEG Group. See Leptonica.txt, libpng.txt and libjpeg.txt for the licence texts.
+
+AndroidX and Kotlin
+The app uses AndroidX, including Jetpack Compose and Material 3, and the Kotlin standard library, kotlinx.coroutines and kotlinx.serialization. These components use the Apache License 2.0. See Apache-2.0.txt.
+
+C++ runtime
+The native OCR libraries include code from LLVM's libc++, distributed with the Android NDK. See libcxx.txt for the licence and LLVM exceptions.

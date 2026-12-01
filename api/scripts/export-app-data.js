@@ -1,12 +1,11 @@
-// Writes the additive catalogue into the Android app, which ships with it and
-// never downloads anything:
+// Writes the shared catalogue bundled by the Android and web apps:
 //
 //   pnpm export:app
 //
-//   android/app/src/main/assets/catalogue.json  what lists, search and scanning need
-//   android/app/src/main/assets/details.json    the long-form page for each additive
+//   www/src/data/catalogue.json  what lists, search and scanning need
+//   www/src/data/details.json    the long-form page for each additive
 //
-// Run it whenever data/ or the rules in src/catalogue.js change, then rebuild the app.
+// Run it after editing data/, catalogue rules or preference options, then rebuild.
 
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -14,7 +13,7 @@ import { fileURLToPath } from "node:url";
 import { loadCatalogue } from "../src/catalogue.js";
 import { preferenceOptions } from "../src/config.js";
 
-const assets = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "android", "app", "src", "main", "assets");
+const assets = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "www", "src", "data");
 const catalogue = loadCatalogue();
 
 const details = {};

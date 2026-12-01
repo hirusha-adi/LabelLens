@@ -13,6 +13,7 @@ sealed interface Screen {
     data object Results : Screen
     data class Detail(val code: String) : Screen
     data object Settings : Screen
+    data class Licences(val document: String? = null) : Screen
 }
 
 enum class Tab(val icon: String) {

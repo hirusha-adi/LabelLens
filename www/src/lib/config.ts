@@ -1,14 +1,11 @@
-/** Where additive information comes from. In development, /api is forwarded to the local API. */
-export const API_URL = (import.meta.env.VITE_API_URL ?? "/api").replace(/\/$/, "");
-
-/** Placeholder destinations for links that leave the site. */
+/** Destinations for links that leave the site. */
 const REPOSITORY = "https://github.com/hirusha-adi/LabelLens";
 export const LINKS = {
   repository: REPOSITORY,
   help: `${REPOSITORY}#readme`,
   licence: `${REPOSITORY}/blob/main/LICENSE`,
-  legal: `${REPOSITORY}/blob/main/LEGAL.md`,
-  contributing: `${REPOSITORY}/blob/main/CONTRIBUTING.md`,
+  legal: `${REPOSITORY}#licence`,
+  contributing: `${REPOSITORY}/issues`,
   play: import.meta.env.VITE_PLAY_URL ?? "https://play.google.com/store",
 };
 

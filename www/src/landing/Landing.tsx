@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LINKS } from "../lib/config";
-import { loadCatalogue, useApp } from "../lib/store";
+import { catalogue } from "../lib/catalogue";
 import { Icon, LensMark, Link, VerdictMark, VERDICTS } from "../ui";
 
 /** Fades sections up as they scroll into view, and lifts the preview slightly as the page scrolls. */
@@ -42,16 +42,14 @@ const useLandingMotion = (root: React.RefObject<HTMLDivElement | null>, setScrol
 export const Landing = () => {
   const root = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
-  const { meta } = useApp();
+  const { meta } = catalogue;
   useLandingMotion(root, setScrolled);
   useEffect(() => {
-    void loadCatalogue();
     document.title = "Label Lens: know what you are about to eat";
   }, []);
 
-  // Real numbers once the catalogue has loaded; wording that is true either way until then.
-  const count = meta ? `${meta.totalCount} additives` : "more than 500 additives";
-  const sources = meta ? `${meta.sources}, updated ${meta.updatedLabel}` : "EFSA, FDA and JECFA";
+  const count = `${meta.totalCount} additives`;
+  const sources = `${meta.sources}, updated ${meta.updatedLabel}`;
 
   return (
     <div ref={root} id="top">
@@ -156,7 +154,7 @@ export const Landing = () => {
                 <span className="fact-icon" style={{ background: "var(--tc)", color: "var(--otc)" }}><Icon name="shield_lock" size={30} fill /></span>
                 <div>
                   <h3>Labels are read on your device</h3>
-                  <p>Photos and the text on them never leave it. Your list, history and preferences stay in your browser. Looking up an additive asks our server for its page; the server records your IP address, the kind of device and which additive it was, and nothing else.</p>
+                  <p>Your browser reads each photo and looks up additives in its local catalogue. Your list, history and preferences stay on this device.</p>
                 </div>
               </div>
               <div className="fact">
@@ -169,8 +167,8 @@ export const Landing = () => {
               <div className="fact">
                 <span className="fact-icon" style={{ background: "var(--sc)", color: "var(--osc)" }}><Icon name="code" size={30} /></span>
                 <div>
-                  <h3>The code is public</h3>
-                  <p>Anyone can read the full source and check how labels are read and what the app does with your data. Free for non-commercial use.</p>
+                  <h3>Open source</h3>
+                  <p>Label Lens is available under the GNU GPL, version 3 or later. You can inspect how it reads labels, modify it and share it.</p>
                   <a href={LINKS.repository} target="_blank" rel="noopener" className="source-link">View the source<Icon name="open_in_new" size={18} /></a>
                 </div>
               </div>

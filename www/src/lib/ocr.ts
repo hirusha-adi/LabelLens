@@ -13,10 +13,11 @@ export const readLabel = (image: Blob, onProgress?: (fraction: number) => void):
   let stop: (() => void) | null = null;
 
   const text = (async () => {
-    // Loaded on first use: most visits never scan, and the engine is several megabytes.
+    // Start the local worker only when someone actually scans a photo.
     const { createWorker } = await import("tesseract.js");
     const worker = await createWorker("eng", 1, {
       workerPath: "/ocr/worker.min.js",
+      workerBlobURL: false,
       corePath: "/ocr",
       langPath: "/ocr",
       gzip: true,

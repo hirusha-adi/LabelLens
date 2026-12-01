@@ -360,7 +360,6 @@ details[open] > summary .when-closed, details:not([open]) > summary .when-open {
 .sources { display: flex; flex-wrap: wrap; gap: 8px; }
 .sources .source-link { margin: 0; }
 .footnote { padding: 0 4px; font: 400 12px/16px "Hanken Grotesk"; color: var(--onv); }
-.skeleton { background: var(--c3); border-radius: 12px; animation: pulse 1s ease-in-out infinite; }
 
 /* History, Saved, Profile, Preferences */
 .chips { display: flex; gap: 8px; flex-wrap: wrap; padding: 0 0 8px; }
@@ -404,7 +403,6 @@ details[open] > summary .when-closed, details:not([open]) > summary .when-open {
 
 /* ---------- Motion ---------- */
 @keyframes spin { to { transform: rotate(360deg); } }
-@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .6; } }
 @keyframes scan { 0% { top: 4%; } 50% { top: 94%; } 100% { top: 4%; } }
 @keyframes rise { from { opacity: 0; transform: translateY(18px); } }
 @keyframes pop-in { from { opacity: 0; transform: scale(.85); } }

@@ -1,4 +1,4 @@
-// Generated from the design tokens (assets/_shapes.json). Do not edit by hand.
+// Generated from the shape tokens by generate_symbols.py. Do not edit by hand.
 package com.hirusha.labellens.ui.theme
 
 /** Outline points for the Expressive shapes, as x,y pairs in the 0..100 range. */

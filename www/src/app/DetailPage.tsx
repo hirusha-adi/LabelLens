@@ -1,13 +1,11 @@
-import { useEffect, useState } from "react";
-import { fetchDetail } from "../lib/api";
+import { useEffect } from "react";
+import { detailsByCode } from "../lib/catalogue";
 import { segRadius } from "../lib/format";
 import { goBack } from "../lib/router";
-import { SHAPE_CLOVER, SHAPE_COOKIE } from "../lib/shapes";
+import { SHAPE_CLOVER } from "../lib/shapes";
 import { addToList, checkOf, removeFromList, toast, toggleSaved, useApp } from "../lib/store";
-import { categoryLine, preferencesAreEmpty, type AdditiveDetail } from "../lib/types";
+import { categoryLine, preferencesAreEmpty } from "../lib/types";
 import { Bold, EmptyState, Icon, Link, StatusPill } from "../ui";
-
-type Load = { status: "loading" } | { status: "failed" } | { status: "ready"; detail: AdditiveDetail };
 
 const share = async (title: string, text: string) => {
   const url = window.location.href;
@@ -27,21 +25,13 @@ export const DetailPage = ({ code }: { code: string }) => {
   const { byCode, user } = useApp();
   // The address may use any letter case; the catalogue has the real spelling.
   const additive = byCode.get(code) ?? [...byCode.values()].find((a) => a.code.toLowerCase() === code.toLowerCase());
-  const [load, setLoad] = useState<Load>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
+  const detail = additive && detailsByCode[additive.code];
 
   useEffect(() => {
-    if (!additive) return;
-    const controller = new AbortController();
-    setLoad({ status: "loading" });
-    fetchDetail(additive.code, controller.signal)
-      .then((detail) => setLoad({ status: "ready", detail }))
-      .catch(() => !controller.signal.aborted && setLoad({ status: "failed" }));
-    document.title = `${additive.code} ${additive.name} · Label Lens`;
-    return () => controller.abort();
-  }, [additive?.code, attempt]);
+    if (additive) document.title = `${additive.code} ${additive.name} · Label Lens`;
+  }, [additive]);
 
-  if (!additive) {
+  if (!additive || !detail) {
     return (
       <EmptyState icon="search_off" shape={SHAPE_CLOVER} title={`We don't have ${code}`} actions={<Link to="/app/search" className="btn btn-primary btn-small">Search additives</Link>}>
         That code isn't in the additive list.
@@ -91,38 +81,23 @@ export const DetailPage = ({ code }: { code: string }) => {
             )
           )}
 
-          {load.status === "loading" && (
-            <div className="rows accs" aria-busy="true">
-              <div className="skeleton" style={{ height: 140, borderRadius: segRadius(0, 3) }} />
-              <div className="skeleton" style={{ height: 60, borderRadius: segRadius(1, 3) }} />
-              <div className="skeleton" style={{ height: 60, borderRadius: segRadius(2, 3) }} />
-            </div>
-          )}
-          {load.status === "failed" && (
-            <EmptyState icon="sync_problem" shape={SHAPE_COOKIE} tone="error" title="Couldn't load the details"
-              actions={<button className="btn btn-primary btn-small" onClick={() => setAttempt(attempt + 1)}>Try again</button>}>
-              Check your connection. Your list and scanning still work.
-            </EmptyState>
-          )}
-          {load.status === "ready" && (
-            <div className="rows accs">
-              {load.detail.sections.map((section, i) => (
-                <details key={section.title} className="acc" open={i === 0} style={{ borderRadius: segRadius(i, load.detail.sections.length) }}>
-                  <summary>
-                    <span>{section.title}</span>
-                    <span>{section.summary}<Icon name="expand_more" className="when-closed" /><Icon name="expand_less" className="when-open" /></span>
-                  </summary>
-                  <div className="acc-body">{section.paragraphs.map((paragraph, n) => <span key={n}>{paragraph}</span>)}</div>
-                </details>
-              ))}
-            </div>
-          )}
+          <div className="rows accs">
+            {detail.sections.map((section, i) => (
+              <details key={section.title} className="acc" open={i === 0} style={{ borderRadius: segRadius(i, detail.sections.length) }}>
+                <summary>
+                  <span>{section.title}</span>
+                  <span>{section.summary}<Icon name="expand_more" className="when-closed" /><Icon name="expand_less" className="when-open" /></span>
+                </summary>
+                <div className="acc-body">{section.paragraphs.map((paragraph, n) => <span key={n}>{paragraph}</span>)}</div>
+              </details>
+            ))}
+          </div>
         </div>
 
         <aside className="detail-side">
-          {load.status === "ready" && load.detail.regulatory.length > 0 && (
+          {detail.regulatory.length > 0 && (
             <div className="regulatory">
-              {load.detail.regulatory.map((line, i) => (
+              {detail.regulatory.map((line, i) => (
                 <div key={i}>
                   <Icon name={line.kind === "banned" ? "block" : line.kind === "approved" ? "check_circle" : "info"} size={22} fill={line.kind !== "note"}
                     className={line.kind === "banned" ? "text-avoid" : line.kind === "approved" ? "text-safe" : "muted"} />
@@ -135,17 +110,17 @@ export const DetailPage = ({ code }: { code: string }) => {
             <Icon name={inList ? "check" : "add"} size={22} />
             {inList ? "In my list" : "Add to my list"}
           </button>
-          {load.status === "ready" && load.detail.sources.length > 0 && (
+          {detail.sources.length > 0 && (
             <div>
-              <div className="section-label">Learn more</div>
+              <div className="section-label">Online sources</div>
               <div className="sources">
-                {load.detail.sources.map((source) => (
+                {detail.sources.map((source) => (
                   <a key={source.url} href={source.url} target="_blank" rel="noopener" className="source-link">{source.label}<Icon name="open_in_new" size={18} /></a>
                 ))}
               </div>
             </div>
           )}
-          {load.status === "ready" && <div className="footnote">{load.detail.footnote}</div>}
+          <div className="footnote">{detail.footnote}</div>
         </aside>
       </div>
     </>

@@ -1,26 +1,28 @@
 """Rebuilds the Material Symbols subset font, SymbolGlyphs.kt and ShapePoints.kt.
 
-Needs fonttools (`pip install fonttools`). Arguments:
-  1. a folder holding symbols.ttf and symbols.codepoints, the Material Symbols Rounded
-     variable font and its codepoints file from github.com/google/material-design-icons
-     (variablefont/), saved under those two names
-  2. the unzipped design handoff's `project` folder
-  3. app/src/main/res/font
-  4. app/src/main/kotlin/com/hirusha/labellens/ui/theme
+Needs FontTools. Run from android/ with the unmodified Material Symbols Rounded
+variable font and codepoints in INPUT_DIR as symbols.ttf and symbols.codepoints:
 
-Icons used in the design files are picked up automatically. Add any others to the
-list of extra names below.
+  python tools/generate_symbols.py INPUT_DIR app/src/main/res/font app/src/main/kotlin/com/hirusha/labellens/ui/theme
+
+Edit symbols.txt to include additional icons and shapes.json to change shape outlines.
+Supplying an unzipped design project after INPUT_DIR also imports its icon names and shapes.
 """
 import json, re, sys, glob, os
+from pathlib import Path
 from fontTools import subset
-fonts, design, out_res, out_kt = sys.argv[1:5]
-names = set()
-for f in glob.glob(os.path.join(design, "LL*.html")):
-    for m in re.finditer(r"Material Symbols Rounded'[^>]*>([a-z_0-9 ]*)<", open(f, encoding="utf-8").read()):
-        names.update(m.group(1).split())
-names.update("""mail key person_remove public edit delete image flash_on bookmark_remove keyboard_arrow_down
-group schedule star language bubble_chart grain spa cookie labs icecream bakery_dining oil_barrel
-arrow_drop_down check_box radio_button_checked cloud_done wifi_off photo sync""".split())
+
+inputs = Path(__file__).resolve().parent
+names = set((inputs / "symbols.txt").read_text().split())
+shape_file = inputs / "shapes.json"
+if len(sys.argv) == 5:
+    fonts, design, out_res, out_kt = sys.argv[1:]
+    shape_file = Path(design) / "assets" / "_shapes.json"
+    for f in glob.glob(os.path.join(design, "LL*.html")):
+        for m in re.finditer(r"Material Symbols Rounded'[^>]*>([a-z_0-9 ]*)<", Path(f).read_text(encoding="utf-8")):
+            names.update(m.group(1).split())
+else:
+    fonts, out_res, out_kt = sys.argv[1:]
 cp = dict(l.split() for l in open(os.path.join(fonts, "symbols.codepoints")) if l.strip())
 missing = sorted(n for n in names if n not in cp)
 print("missing:", missing)
@@ -46,8 +48,8 @@ kt = ["// Generated from the Material Symbols Rounded codepoints file. Do not ed
 kt += ['    "%s" to "%s",' % (n, esc(cp[n])) for n in names]
 kt += [")", ""]
 open(os.path.join(out_kt, "SymbolGlyphs.kt"), "w").write("\n".join(kt))
-shapes = json.load(open(os.path.join(design, "assets", "_shapes.json")))
-kt = ["// Generated from the design tokens (assets/_shapes.json). Do not edit by hand.",
+shapes = json.loads(shape_file.read_text())
+kt = ["// Generated from the shape tokens by generate_symbols.py. Do not edit by hand.",
       "package com.hirusha.labellens.ui.theme", "",
       "/** Outline points for the Expressive shapes, as x,y pairs in the 0..100 range. */",
       "internal object ShapePoints {"]

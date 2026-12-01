@@ -21,7 +21,7 @@ export const HomePage = () => {
     <>
       <div className="home-hero">
         <h1>Know what you are about to eat.</h1>
-        <p>Scan an ingredients list or search {meta?.totalCount ?? ""} additives. Labels are read on this device.</p>
+        <p>Scan an ingredients list or search {meta.totalCount} additives. Labels are read on this device.</p>
       </div>
       <div className="cols">
         <section style={{ flex: "3 1 400px", minWidth: 0 }}>

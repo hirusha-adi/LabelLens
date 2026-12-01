@@ -16,8 +16,8 @@ import { isIP } from "node:net";
 const MAX_DEVICE = 80;
 
 /**
- * The device type to store. The app names its device in X-Device-Type. Anything
- * else is reduced to a broad class, so a full user-agent string is never kept.
+ * Clients can name their device in X-Device-Type. Otherwise, store a broad
+ * class derived from the user-agent.
  * Takes Node's lower-cased header object.
  */
 export const deviceTypeOf = (headers) => {

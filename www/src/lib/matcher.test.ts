@@ -1,10 +1,10 @@
 // The same cases as the Android app's MatcherTest and RealCatalogueTest, so the two
 // implementations cannot drift apart unnoticed.
 
-import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
+import { catalogue as bundledCatalogue } from "./catalogue";
 import { allMatches, scanText, searchAdditives } from "./matcher";
-import type { Additive, Catalogue, PreferenceOptions, Preferences } from "./types";
+import type { Additive, PreferenceOptions, Preferences } from "./types";
 import { allergensIn, generalSummary, personalCheck } from "./verdicts";
 
 const make = (code: string, name: string, extra: Partial<Additive> = {}): Additive => ({
@@ -99,8 +99,7 @@ describe("personal checks", () => {
 });
 
 describe("against the full catalogue", () => {
-  // The copy of the catalogue that ships in the Android app is the same data the API serves.
-  const catalogue = (JSON.parse(readFileSync(new URL("../../../android/app/src/main/assets/catalogue.json", import.meta.url), "utf8")) as Catalogue).additives;
+  const catalogue = bundledCatalogue.additives;
   const codes = (text: string) => allMatches(scanText(text, catalogue)).map((m) => m.additive.code).sort();
 
   test("plain foods match nothing", () => {

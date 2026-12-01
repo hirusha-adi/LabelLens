@@ -1,0 +1,15 @@
+add analytics arrow_back arrow_drop_down arrow_forward bakery_dining battery_full block bookmark
+bookmark_add bookmark_remove bubble_chart cancel card_membership check check_box check_circle
+chevron_right child_care close cloud_done cloud_off cookie credit_card_off crop dark_mode
+database delete delete_forever delete_sweep description document_scanner document_search
+download eco edit egg_alt error event expand_less expand_more fact_check filter_list flash_on
+forest forward_to_inbox gavel grain group help history home icecream image info inventory_2 key
+keyboard_arrow_down labs language license light_mode lightbulb local_fire_department lock
+lock_open logout mail mark_email_unread more_vert mosque notifications offline_pin oil_barrel
+open_in_new palette person person_add person_alert person_remove photo photo_camera
+photo_library policy pregnant_woman priority_high public pulmonology radio_button_checked
+receipt_long refresh remove restaurant restore rotate_right schedule science search search_off
+set_meal settings share shield_lock shopping_basket signal_cellular_alt signal_cellular_off sort
+spa star straighten swap_vert synagogue sync sync_problem text_select_start translate tune
+verified_user visibility visibility_off volunteer_activism warning water_drop wifi wifi_off
+workspace_premium

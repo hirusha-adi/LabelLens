@@ -3,10 +3,10 @@
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import { ICONS, type IconName } from "./lib/icons";
 import { navigate } from "./lib/router";
-import { SHAPE_CLOVER, SHAPE_COOKIE, SHAPE_SOFT_SQUARE, SHAPE_SUNNY } from "./lib/shapes";
+import { SHAPE_CLOVER, SHAPE_SOFT_SQUARE, SHAPE_SUNNY } from "./lib/shapes";
 import type { VerdictName } from "./lib/types";
 
-/** A Material Symbols Rounded icon. Unknown names (the API may send new ones) fall back to a neutral icon. */
+/** A Material Symbols Rounded icon. Unknown names fall back to a neutral icon. */
 export const Icon = ({ name, size = 24, fill = false, className = "", style }: { name: string; size?: number; fill?: boolean; className?: string; style?: CSSProperties }) => (
   <span className={`icon ${fill ? "icon-fill" : ""} ${className}`} style={{ fontSize: size, ...style }} aria-hidden="true">
     {ICONS[name as IconName] ?? ICONS.science}
@@ -74,9 +74,7 @@ export const CheckMark = ({ checked }: { checked: boolean }) =>
     <span className="check" />
   );
 
-export const Loader = ({ size = 48 }: { size?: number }) => <span className="loader" style={{ width: size, height: size, clipPath: SHAPE_COOKIE }} role="status" aria-label="Loading" />;
-
-/** Turns `**bold**` markers from the API into bold text. */
+/** Turns `**bold**` markers from the catalogue into bold text. */
 export const Bold = ({ text }: { text: string }) => <>{text.split("**").map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part))}</>;
 
 /** Illustration, title and message for empty and error states. */

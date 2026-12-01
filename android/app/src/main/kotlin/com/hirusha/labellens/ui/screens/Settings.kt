@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -157,9 +158,8 @@ fun SettingsScreen() {
             Column(Modifier.weight(1f)) {
                 T("What's yours stays on this phone", hg(700, 15, 20), color = cs.onTertiaryContainer)
                 T(
-                    "Your list, preferences, history and label photos are kept here and never sent anywhere. " +
-                        "Additive information is fetched from the Label Lens server, which records your device model, " +
-                        "your IP address and which additive was asked for. " +
+                    "Your list, preferences and history are saved on this phone. Label photos are read here. " +
+                        "The full additive catalogue is included with the app. " +
                         "If Android backup is on, your data comes back when you reinstall or move to a new phone.",
                     hg(400, 14, 20), color = cs.onTertiaryContainer,
                 )
@@ -199,9 +199,9 @@ fun SettingsScreen() {
                         listOf(store.meta.sources, store.meta.updatedLabel.takeIf { it.isNotBlank() }?.let { "updated $it" }).filterNot { it.isNullOrBlank() }.joinToString(" · ").ifBlank { null },
                         external = true,
                     ) { context.openUrl(Links.HELP) },
-                    SettingRow("description", "Terms", external = true) { context.openUrl(Links.TERMS) },
-                    SettingRow("policy", "Privacy policy", external = true) { context.openUrl(Links.PRIVACY) },
-                    SettingRow("license", "Open-source licences", external = true) { context.openUrl(Links.LICENCE) },
+                    SettingRow("description", "Licence terms", external = true) { context.openUrl(Links.LEGAL) },
+                    SettingRow("policy", "Privacy", external = true) { context.openUrl(Links.PRIVACY) },
+                    SettingRow("license", "Open-source licences") { store.nav.push(Screen.Licences()) },
                 ),
             )
         }
@@ -223,6 +223,32 @@ fun SettingsScreen() {
                 store.snack(if (store.importData(text)) "Backup restored" else "That file isn't a Label Lens backup.")
             },
         )
+    }
+}
+
+@Composable
+fun LicencesScreen(document: String?) {
+    val nav = LocalStore.current.nav
+    val assets = LocalContext.current.assets
+    fun title(file: String) = file.removeSuffix(".txt").replace('-', ' ')
+    Page {
+        TopRow(onBack = { nav.pop() })
+        T(document?.let(::title) ?: "Open-source licences", gab(900, 32, 40), Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+        if (document == null) {
+            val notices = remember(assets) { assets.list("licenses").orEmpty().filter { it.endsWith(".txt") }.sorted() }
+            SegList {
+                SettingRows(notices.map { file -> SettingRow("description", title(file)) { nav.push(Screen.Licences(file)) } })
+            }
+        } else {
+            val paragraphs = remember(assets, document) {
+                assets.open("licenses/$document").bufferedReader().use { it.readText() }.trimEnd().split("\n\n")
+            }
+            SelectionContainer {
+                Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    paragraphs.forEach { T(it, hg(400, 14, 20)) }
+                }
+            }
+        }
     }
 }
 

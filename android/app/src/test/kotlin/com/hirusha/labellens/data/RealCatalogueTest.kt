@@ -11,7 +11,7 @@ import org.junit.Test
  */
 class RealCatalogueTest {
     private val catalogue: List<Additive> =
-        AppJson.decodeFromString<Catalogue>(File("src/main/assets/catalogue.json").readText()).additives
+        AppJson.decodeFromString<Catalogue>(File("../../www/src/data/catalogue.json").readText()).additives
 
     private fun codes(text: String) = Matcher.scan(text, catalogue).all.map { it.additive.code }.sorted()
 

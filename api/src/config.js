@@ -1,5 +1,4 @@
-// What the app offers in its preferences screens. Served with the catalogue so the
-// choices can change without an app update.
+// Preference choices exported with the additive catalogue.
 
 export const preferenceOptions = {
   allergens: [

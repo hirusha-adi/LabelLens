@@ -1,5 +1,6 @@
-import type { ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import { plural, segRadius } from "../lib/format";
+import { offlineReady } from "../lib/offline";
 import { clearHistory, exportData, importData, resolvedTheme, setTheme, toast, useApp } from "../lib/store";
 import { Icon, Link } from "../ui";
 
@@ -26,6 +27,8 @@ const restore = async (event: ChangeEvent<HTMLInputElement>) => {
 
 export const ProfilePage = () => {
   const { user, options } = useApp();
+  const [offline, setOffline] = useState<boolean | null>(null);
+  useEffect(() => { void offlineReady.then(setOffline); }, []);
   const prefs = user.preferences;
   const diet = options.diets.find((d) => d.id === prefs.diet && d.strictness !== "none")?.label;
   const avoids = Object.values(prefs.groups).filter((level) => level !== "off").length + prefs.additives.length;
@@ -84,11 +87,20 @@ export const ProfilePage = () => {
           </div>
         </div>
 
+        {import.meta.env.PROD && (
+          <div className="note-line" role="status">
+            <Icon name="download" size={20} />
+            <span>{offline === null
+              ? "Saving offline files. Keep this page open until the download finishes."
+              : offline
+                ? "Ready for offline use, including photo scans."
+                : "Offline files are unavailable. To retry, reopen the site online in a browser that allows site storage."}</span>
+          </div>
+        )}
         <div className="note-line">
           <Icon name="shield_lock" size={20} fill style={{ color: "var(--t)" }} />
           <span>
-            Labels are read on this device. Photos never leave it, and your list, history and preferences stay in this browser.
-            Looking up additives asks the Label Lens server, which records your IP address, the kind of device and which additive was asked for.
+            Labels and additive searches are processed on this device. Your photos, list, history and preferences stay in this browser.
           </span>
         </div>
       </div>
